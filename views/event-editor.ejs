@@ -42,8 +42,10 @@
         <div class="control-list">
           <% if (event.state !== 'cancelled') { %>
             <%- include('partials/action', { action: event.closed ? 'reopen' : 'close', label: event.closed ? 'Reopen registration' : 'Close registration' }) %>
-            <% if (event.state === 'published') { %><%- include('partials/action', { action: 'unpublish', label: 'Unpublish page', confirmation: 'Hide this event’s public page?' }) %><% } %>
-            <%- include('partials/action', { action: 'cancel', label: 'Cancel event', confirmation: 'Cancel this event permanently? Its page will show the cancellation.' }) %>
+            <% if (event.state === 'published') { %>
+              <%- include('partials/action', { action: 'unpublish', label: 'Unpublish page', confirmation: 'Hide this event’s public page?' }) %>
+              <%- include('partials/action', { action: 'cancel', label: 'Cancel event', confirmation: 'Cancel this event permanently? Its page will show the cancellation.' }) %>
+            <% } %>
           <% } %>
           <%- include('partials/action', { action: 'delete', label: 'Delete event', buttonClass: 'danger', confirmation: 'Permanently delete this event and all of its registrations?' }) %>
         </div>

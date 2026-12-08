@@ -75,7 +75,7 @@ export function availability(event, tickets, now = new Date().toISOString()) {
   const total = tickets.reduce((sum, ticket) => sum + ticket.sold, 0);
   const remaining = Math.max(0, Math.min(event.capacity - total, tickets.reduce((sum, ticket) => sum + ticket.remaining, 0)));
   const opens = event.registration_start;
-  const ends = event.registration_end;
+  const ends = event.registration_end || localInstant(event.event_date + 'T' + event.start_time, event.timezone);
   let message = '';
   if (event.state === 'cancelled') message = 'This event has been cancelled.';
   else if (event.state !== 'published') message = 'Publish this event to accept registrations.';
@@ -173,9 +173,9 @@ export function registrations(db, event, filters = {}) {
        (phoneQuery && /^[\d+ ()\-.]+$/.test(query) && row.phone.replace(/\D/g, '').includes(phoneQuery))));
 }
 
-export function csvFor(rows) {
-  const columns = [...new Set(rows.flatMap(row => row.answers
-    .filter(entry => !['name', 'email'].includes(entry.id)).map(entry => entry.label)))];
+export function csvFor(rows, fields = []) {
+  const customLabels = entries => entries.filter(entry => !['name', 'email'].includes(entry.id)).map(entry => entry.label);
+  const columns = [...new Set([...customLabels(fields), ...rows.flatMap(row => customLabels(row.answers))])];
   const headers = ['Registration ID', 'Name', 'Email', 'Phone', 'Ticket', 'Registered at (UTC)', ...columns];
   const values = rows.map(row => {
     const byLabel = new Map();

@@ -12,7 +12,7 @@
       <% } %>
       <label>Work email<input type="email" name="email" value="<%= data.email || '' %>" maxlength="254" autocomplete="username" required></label>
       <% if (mode === 'signup') { %>
-        <label>Phone number<input type="tel" name="phone" value="<%= data.phone || '' %>" maxlength="24" pattern="\+?[0-9 .()\-]{7,24}" autocomplete="tel" required></label>
+        <label>Phone number<input type="tel" name="phone" value="<%= data.phone || '' %>" maxlength="24" pattern="\+?[0-9 .\(\)\-]{7,24}" autocomplete="tel" required></label>
         <label>Organization description<textarea name="description" rows="3" maxlength="1000" required><%= data.description || '' %></textarea></label>
         <label>Organization logo <small>Optional · PNG, JPEG or WebP, up to 3 MB</small><input name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <% } %>

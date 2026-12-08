@@ -23,7 +23,7 @@ const inputAttrs = fieldError ? 'aria-invalid="true" aria-describedby="err-' + f
     <% } else { %>
       <input type="<%= field.type %>" name="<%= field.id %>" value="<%= current %>"
         <% if (field.type === 'number') { %>step="any"<% } %>
-        <% if (field.type === 'tel') { %>pattern="\+?[0-9 .()\-]{7,24}"<% } %>
+        <% if (field.type === 'tel') { %>pattern="\+?[0-9 .\(\)\-]{7,24}"<% } %>
         <% if (field.id === 'name' || field.id === 'email') { %>autocomplete="<%= field.id %>"<% } %>
         maxlength="<%= field.type === 'email' ? 254 : ['name', 'email'].includes(field.id) ? 120 : 500 %>"
         <%= field.required ? 'required' : '' %> <%- inputAttrs %>>

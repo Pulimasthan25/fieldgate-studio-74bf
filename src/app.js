@@ -76,7 +76,6 @@ export function createApp(settings) {
     } }
   }));
   app.use('/assets', express.static(pathFromRoot('public'), { maxAge: '1h', index: false }));
-  app.use('/media', express.static(join(settings.directory, 'uploads'), { maxAge: '1h', index: false, dotfiles: 'deny' }));
   app.use(express.urlencoded({ extended: false, limit: '256kb', parameterLimit: 250 }));
   app.use(cookieContext(db, settings.secureCookies));
   app.use((req, res, next) => {
@@ -86,6 +85,23 @@ export function createApp(settings) {
   });
 
   const requireOrg = (req, res, next) => req.organization ? next() : res.redirect(303, '/login');
+  const mediaAccess = db.prepare(`
+    SELECT 1 FROM organizations WHERE id = @owner AND logo = @url
+    UNION ALL
+    SELECT 1 FROM events e WHERE (e.organization_id = @owner OR e.state IN ('published', 'cancelled'))
+      AND (e.banner = @url OR e.logo = @url OR EXISTS (
+        SELECT 1 FROM json_each(e.landing, '$.sections') s WHERE json_extract(s.value, '$.image') = @url
+      ))
+    LIMIT 1
+  `);
+  app.get('/media/:file', (req, res) => {
+    const file = req.params.file;
+    if (!/^[a-f0-9]{36}\.(png|jpg|webp)$/.test(file) ||
+        !mediaAccess.get({ owner: req.organization?.id ?? null, url: '/media/' + file })) {
+      throw new Problem('This image could not be found.', 404);
+    }
+    res.sendFile(file, { root: join(settings.directory, 'uploads'), cacheControl: false });
+  });
   app.get('/', (req, res) => req.organization ? res.redirect('/dashboard') : res.render('home', { title: 'Fieldgate' }));
   const authView = mode => (req, res, error = '') => res.render('auth', {
     title: mode === 'signup' ? 'Create an account' : 'Sign in', mode, error, data: req.body || {}
@@ -237,7 +253,8 @@ export function createApp(settings) {
 
   app.get('/events/:id/preview', (req, res) => publicView(req, res, { event: req.event, preview: true }));
   app.get('/events/:id/participants.csv', (req, res) => {
-    res.attachment(req.event.slug + '-participants.csv').type('text/csv').send(csvFor(registrations(db, req.event, req.query)));
+    res.attachment(req.event.slug + '-participants.csv').type('text/csv')
+      .send(csvFor(registrations(db, req.event, req.query), req.event.fields));
   });
   app.get('/events/:id/participants/:reference', (req, res) => {
     const row = db.prepare('SELECT * FROM registrations WHERE event_id = ? AND reference = ?').get(req.event.id, req.params.reference);
@@ -256,7 +273,8 @@ export function createApp(settings) {
       publish: ['published', event.closed], unpublish: ['draft', event.closed],
       close: [event.state, 1], reopen: [event.state, 0], cancel: ['cancelled', 1]
     };
-    if (!Object.hasOwn(actions, action) || event.state === 'cancelled') throw new Problem('That action is unavailable.', 409);
+    if (!Object.hasOwn(actions, action) || event.state === 'cancelled' ||
+        (action === 'cancel' && event.state !== 'published')) throw new Problem('That action is unavailable.', 409);
     db.prepare('UPDATE events SET state = ?, closed = ? WHERE id = ?').run(...actions[action], event.id);
     const stage = Object.hasOwn(stages, req.body.stage) ? req.body.stage : 'details';
     redirectStage(res, event, stage);

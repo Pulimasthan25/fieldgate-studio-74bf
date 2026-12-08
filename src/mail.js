@@ -3,9 +3,18 @@ import { join } from 'node:path';
 import nodemailer from 'nodemailer';
 
 export function confirmationMailer(settings) {
-  const transport = settings.smtp ? nodemailer.createTransport(settings.smtp, {
+  const endpoint = settings.smtp ? new URL(settings.smtp) : null;
+  if (endpoint && !['smtp:', 'smtps:'].includes(endpoint.protocol)) {
+    throw new Error('SMTP_URL must use smtp:// or smtps://.');
+  }
+  const tls = endpoint?.protocol === 'smtps:';
+  const transport = nodemailer.createTransport(endpoint ? {
+    host: endpoint.hostname,
+    port: Number(endpoint.port || (tls ? 465 : 587)),
+    secure: tls,
+    auth: endpoint.username ? { user: decodeURIComponent(endpoint.username), pass: decodeURIComponent(endpoint.password) } : undefined,
     connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 7000
-  }) : nodemailer.createTransport({ streamTransport: true, buffer: true });
+  } : { streamTransport: true, buffer: true });
 
   return async ({ event, name, ticket, email, reference }) => {
     const info = await transport.sendMail({

@@ -66,6 +66,8 @@ export function eventDetails(body) {
   if (!validTime(event.start_time) || !validTime(event.end_time) || event.end_time <= event.start_time) {
     throw new Problem('End time must be after start time on the same day.');
   }
+  localInstant(event.event_date + 'T' + event.start_time, event.timezone);
+  localInstant(event.event_date + 'T' + event.end_time, event.timezone);
   if (!validEmail(event.contact)) throw new Problem('Enter a valid contact email.');
   return event;
 }
@@ -136,6 +138,7 @@ export function landingPage(body, previous) {
 export function formFields(body, previous) {
   const existing = new Set(previous.map(field => field.id));
   const seen = new Set(fieldDefaults.map(field => field.id));
+  const labels = new Set(fieldDefaults.map(field => field.label.toLowerCase()));
   return [...fieldDefaults, ...items(body.fields, 20, 'The registration form').map(field => {
     const id = existing.has(field.id) && !seen.has(field.id) ? field.id : randomUUID();
     seen.add(id);
@@ -146,7 +149,10 @@ export function formFields(body, previous) {
     if (hasOptions(type) && (!options.length || options.length > 20 || options.some(option => option.length > 100))) {
       throw new Problem('Enter 1 to 20 options, each up to 100 characters.');
     }
-    return { id, type, label: value(field.label, 'Field label', 100), required: field.required === true, options };
+    const label = value(field.label, 'Field label', 100);
+    if (labels.has(label.toLowerCase())) throw new Problem('Use a different label for each registration field.');
+    labels.add(label.toLowerCase());
+    return { id, type, label, required: field.required === true, options };
   })];
 }
 
@@ -160,7 +166,7 @@ export function readAnswers(fields, input) {
     const fail = message => { problems[field.id] = message; };
     if (!response.length) {
       if (field.required) fail('This field is required.');
-    } else if (!isMultiple && response.length > (field.type === 'textarea' ? 4000 : field.type === 'email' ? 254 : 500)) {
+    } else if (!isMultiple && response.length > (field.type === 'textarea' ? 4000 : field.type === 'email' ? 254 : field.id === 'name' ? 120 : 500)) {
       fail('This answer is too long.');
     } else if (field.type === 'email' && !validEmail(response)) {
       fail('Enter a valid email address.');
