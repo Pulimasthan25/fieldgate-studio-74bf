@@ -1,0 +1,19 @@
+<%- include('partials/head', { modeClass: 'site' }) %>
+<%- include('partials/public-nav') %>
+<main id="main" class="auth-wrap receipt-wrap">
+  <section class="surface panel receipt">
+    <span class="receipt-check" aria-hidden="true">✓</span>
+    <h1>You're on the list.</h1>
+    <p>Your seat for <strong><%= receipt.title %></strong> is confirmed.</p>
+    <dl>
+      <dt>Ticket</dt><dd><%= receipt.ticket_name %></dd>
+      <dt>When</dt><dd><%= formattedDate(receipt.event_date) %> · <%= eventMoment(receipt.start_time) %> (<%= receipt.timezone %>)</dd>
+      <dt>Registration ID</dt><dd><code><%= receipt.reference %></code></dd>
+    </dl>
+    <% if (mail === 'sent') { %><p class="muted">A confirmation email is on its way.</p>
+    <% } else if (mail === 'sandbox') { %><p class="muted">The confirmation email was saved to the local mail sandbox.</p>
+    <% } else if (mail === 'failed') { %><p class="muted">The email could not be delivered. Keep your registration ID for reference.</p><% } %>
+  </section>
+</main>
+</body>
+</html>

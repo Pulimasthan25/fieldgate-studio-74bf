@@ -1,0 +1,54 @@
+<%- include('partials/workspace', { activePage: 'editor' }) %>
+<header class="page-header event-header">
+  <div>
+    <div class="breadcrumb"><a href="/dashboard">Workspace</a> <span>/</span> <%= event.title %></div>
+    <div class="event-title"><h1><%= event.title %></h1><span class="badge <%= event.state %>"><%= stateLabel(event) %></span></div>
+    <p><%= formattedDate(event.event_date) %> · <%= event.format %></p>
+  </div>
+  <div class="actions"><a class="btn secondary" href="/events/<%= event.id %>/preview">Preview <span aria-hidden="true">↗</span></a>
+    <% if (event.state === 'draft') { %><%- include('partials/action', { action: 'publish', label: 'Publish event', buttonClass: 'primary' }) %>
+    <% } else { %><a class="btn primary" href="/event/<%= event.slug %>" target="_blank" rel="noopener">Open public page <span aria-hidden="true">↗</span></a><% } %>
+  </div>
+</header>
+<nav class="tabs" aria-label="Event setup">
+  <% for (const [key, label] of Object.entries(stages)) { %>
+    <a href="/events/<%= event.id %>/<%= key %>" <%- key === stage ? 'aria-current="page"' : '' %>><%= label %></a>
+  <% } %>
+</nav>
+<%- include('partials/notice') %>
+<% if (stage === 'participants') { %><%- include('partials/participants') %>
+<% } else { %>
+  <div class="editor-grid">
+    <section class="surface panel">
+      <% if (stage === 'details') { %>
+        <h2>Event details</h2>
+        <form method="post" enctype="multipart/form-data" class="stack" data-busy>
+          <%- include('partials/token') %><%- include('partials/details-fields') %>
+          <div class="actions"><button class="btn primary" type="submit">Save event details</button></div>
+        </form>
+      <% } else { %><%- include('partials/editor-' + stage) %><% } %>
+    </section>
+    <aside class="stack context">
+      <section class="surface panel">
+        <h2>Event page</h2>
+        <% if (event.state === 'draft') { %><p class="muted">Your page is private. Publish when you're ready to share it.</p>
+        <% } else { %><a class="public-link" href="/event/<%= event.slug %>">/event/<%= event.slug %></a>
+          <button class="btn secondary small" type="button" data-copy="/event/<%= event.slug %>">Copy public link</button>
+        <% } %>
+      </section>
+      <section class="surface panel">
+        <h2>Event controls</h2>
+        <p class="muted"><%= status.message || status.remaining + ' seats available' %></p>
+        <div class="control-list">
+          <% if (event.state !== 'cancelled') { %>
+            <%- include('partials/action', { action: event.closed ? 'reopen' : 'close', label: event.closed ? 'Reopen registration' : 'Close registration' }) %>
+            <% if (event.state === 'published') { %><%- include('partials/action', { action: 'unpublish', label: 'Unpublish page', confirmation: 'Hide this event’s public page?' }) %><% } %>
+            <%- include('partials/action', { action: 'cancel', label: 'Cancel event', confirmation: 'Cancel this event permanently? Its page will show the cancellation.' }) %>
+          <% } %>
+          <%- include('partials/action', { action: 'delete', label: 'Delete event', buttonClass: 'danger', confirmation: 'Permanently delete this event and all of its registrations?' }) %>
+        </div>
+      </section>
+    </aside>
+  </div>
+<% } %>
+<%- include('partials/workspace-end') %>

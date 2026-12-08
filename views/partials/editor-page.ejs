@@ -1,0 +1,23 @@
+<h2>Landing page</h2>
+<p class="muted">Save your changes, then use Preview to see the page as a visitor.</p>
+<form action="/events/<%= event.id %>/page" method="post" enctype="multipart/form-data" class="stack" data-busy>
+  <%- include('token') %>
+  <label>Page headline<input name="heading" value="<%= landing.heading %>" maxlength="120" placeholder="<%= event.title %>"></label>
+  <label>Introduction<textarea name="intro" rows="3" maxlength="4000" placeholder="Uses the event description when empty"><%= landing.intro %></textarea></label>
+  <label>Highlights <small>One per line</small><textarea name="highlights" rows="3" maxlength="1200"><%= landing.highlights %></textarea></label>
+  <div class="form-grid three">
+    <label>Cover layout<select name="layout"><% for (const [key, label] of Object.entries(layouts)) { %><option value="<%= key %>" <%= key === landing.layout ? 'selected' : '' %>><%= label %></option><% } %></select></label>
+    <label>Heading font<select name="font"><% for (const [key, label] of Object.entries(fonts)) { %><option value="<%= key %>" <%= key === landing.font ? 'selected' : '' %>><%= label %></option><% } %></select></label>
+    <label>Accent color<input type="color" name="color" value="<%= landing.color %>"></label>
+  </div>
+  <% if (event.banner) { %><img class="upload-thumb" src="<%= event.banner %>" alt="Current cover image"><% } %>
+  <label>Cover image <small>PNG, JPEG or WebP, up to 3 MB</small><input type="file" name="banner" accept="image/png,image/jpeg,image/webp"></label>
+  <% if (event.banner) { %><label class="check"><input type="checkbox" name="remove_banner" value="yes"> Remove cover image</label><% } %>
+  <div class="builder" data-builder="sections" data-state="<%= JSON.stringify(sectionDraft) %>" data-choices="<%= JSON.stringify(sectionTypes) %>">
+    <input type="hidden" name="sections" value="<%= JSON.stringify(sectionDraft) %>">
+    <div class="builder-heading"><h3>Page sections</h3><button type="button" class="btn secondary small" data-add>＋ Add section</button></div>
+    <div class="builder-items" data-items></div>
+    <noscript><p>Enable JavaScript to change and reorder sections.</p></noscript>
+  </div>
+  <div class="actions"><button class="btn primary" type="submit">Save landing page</button><a class="btn secondary" href="/events/<%= event.id %>/form">Continue to form →</a></div>
+</form>

@@ -1,0 +1,13 @@
+<h2>Registration form</h2>
+<p class="muted">Full name and email are required for the confirmation. Add any other questions you need.</p>
+<form method="post" class="stack" data-busy>
+  <%- include('token') %>
+  <div class="fixed-fields"><div><strong>Full name</strong><small>Short text · Required</small></div><div><strong>Email address</strong><small>Email · Required</small></div></div>
+  <div class="builder" data-builder="fields" data-state="<%= JSON.stringify(fieldDraft) %>" data-choices="<%= JSON.stringify(fieldTypes) %>">
+    <input type="hidden" name="fields" value="<%= JSON.stringify(fieldDraft) %>">
+    <div class="builder-heading"><h3>Custom fields</h3><button type="button" class="btn secondary small" data-add>＋ Add field</button></div>
+    <div class="builder-items" data-items></div>
+    <noscript><p>Enable JavaScript to change and reorder fields.</p></noscript>
+  </div>
+  <div class="actions"><button class="btn primary" type="submit">Save registration form</button><a class="btn secondary" href="/events/<%= event.id %>/tickets">Continue to tickets →</a></div>
+</form>

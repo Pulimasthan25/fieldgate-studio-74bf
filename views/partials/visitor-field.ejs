@@ -1,0 +1,33 @@
+<%
+const fieldError = problems[field.id];
+const current = typeof data[field.id] === 'string' ? data[field.id] : '';
+const name = field.label + (field.required ? '' : ' (optional)');
+const isChoiceGroup = ['radio', 'checkbox'].includes(field.type);
+const inputAttrs = fieldError ? 'aria-invalid="true" aria-describedby="err-' + field.id + '"' : '';
+%>
+<% if (isChoiceGroup) { %>
+  <fieldset class="choice-field" <%- inputAttrs %> <%= field.type === 'checkbox' && field.required ? 'data-required-checks' : '' %>>
+    <legend><%= name %></legend>
+    <% field.options.forEach((option, index) => { %>
+      <label class="check"><input type="<%= field.type %>" name="<%= field.id %>" value="<%= option %>" <%= [data[field.id]].flat().includes(option) ? 'checked' : '' %> <%= field.type === 'radio' && field.required && index === 0 ? 'required' : '' %>><%= option %></label>
+    <% }) %>
+    <% if (fieldError) { %><span class="field-error" id="err-<%= field.id %>"><%= fieldError %></span><% } %>
+  </fieldset>
+<% } else { %>
+  <label><%= name %>
+    <% if (field.type === 'textarea') { %><textarea name="<%= field.id %>" rows="3" maxlength="4000" <%= field.required ? 'required' : '' %> <%- inputAttrs %>><%= current %></textarea>
+    <% } else if (field.type === 'select') { %>
+      <select name="<%= field.id %>" <%= field.required ? 'required' : '' %> <%- inputAttrs %>><option value="">Choose an option</option>
+        <% for (const option of field.options) { %><option <%= option === current ? 'selected' : '' %>><%= option %></option><% } %>
+      </select>
+    <% } else { %>
+      <input type="<%= field.type %>" name="<%= field.id %>" value="<%= current %>"
+        <% if (field.type === 'number') { %>step="any"<% } %>
+        <% if (field.type === 'tel') { %>pattern="\+?[0-9 .()\-]{7,24}"<% } %>
+        <% if (field.id === 'name' || field.id === 'email') { %>autocomplete="<%= field.id %>"<% } %>
+        maxlength="<%= field.type === 'email' ? 254 : ['name', 'email'].includes(field.id) ? 120 : 500 %>"
+        <%= field.required ? 'required' : '' %> <%- inputAttrs %>>
+    <% } %>
+    <% if (fieldError) { %><span class="field-error" id="err-<%= field.id %>"><%= fieldError %></span><% } %>
+  </label>
+<% } %>

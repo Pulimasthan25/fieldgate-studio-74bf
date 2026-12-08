@@ -1,0 +1,26 @@
+<%- include('partials/head', { modeClass: 'site' }) %>
+<%- include('partials/public-nav') %>
+<main id="main" class="auth-wrap">
+  <div class="auth-card">
+    <h1><%= mode === 'signup' ? 'Create your workspace' : 'Sign in to Fieldgate' %></h1>
+    <p class="muted"><% if (mode === 'signup') { %>Already have an account? <a href="/login">Sign in</a><% } else { %>New here? <a href="/signup">Create a workspace</a><% } %></p>
+    <%- include('partials/notice') %>
+    <form method="post" action="/<%= mode %>" <%- mode === 'signup' ? 'enctype="multipart/form-data"' : '' %> class="stack" data-busy>
+      <%- include('partials/token') %>
+      <% if (mode === 'signup') { %>
+        <label>Organization name<input name="name" value="<%= data.name || '' %>" maxlength="100" autocomplete="organization" required></label>
+      <% } %>
+      <label>Work email<input type="email" name="email" value="<%= data.email || '' %>" maxlength="254" autocomplete="username" required></label>
+      <% if (mode === 'signup') { %>
+        <label>Phone number<input type="tel" name="phone" value="<%= data.phone || '' %>" maxlength="24" pattern="\+?[0-9 .()\-]{7,24}" autocomplete="tel" required></label>
+        <label>Organization description<textarea name="description" rows="3" maxlength="1000" required><%= data.description || '' %></textarea></label>
+        <label>Organization logo <small>Optional · PNG, JPEG or WebP, up to 3 MB</small><input name="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <% } %>
+      <label>Password<% if (mode === 'signup') { %><small>At least 10 characters</small><% } %>
+        <input name="password" type="password" autocomplete="<%= mode === 'signup' ? 'new-password' : 'current-password' %>" minlength="<%= mode === 'signup' ? 10 : 1 %>" maxlength="128" required></label>
+      <button class="btn primary" type="submit"><%= mode === 'signup' ? 'Create workspace' : 'Sign in' %></button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

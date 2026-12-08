@@ -1,0 +1,17 @@
+<%- include('head', { modeClass: 'workspace' }) %>
+<div class="shell">
+  <aside class="rail" aria-label="Workspace">
+    <%- include('brand') %>
+    <div class="rail-org">
+      <% if (org.logo) { %><img src="<%= org.logo %>" alt=""><% } else { %><span class="org-icon"><%= org.name[0].toUpperCase() %></span><% } %>
+      <div><small>Workspace</small><strong><%= org.name %></strong></div>
+    </div>
+    <nav class="rail-links" aria-label="Main navigation">
+      <a href="/dashboard" <%- activePage === 'dashboard' ? 'aria-current="page"' : '' %>><span aria-hidden="true">◫</span> Overview</a>
+      <a href="/events/new" <%- activePage === 'new' ? 'aria-current="page"' : '' %>><span aria-hidden="true">＋</span> New event</a>
+    </nav>
+    <form action="/logout" method="post" class="signout"><%- include('token') %>
+      <button type="submit"><span aria-hidden="true">↗</span> Sign out</button>
+    </form>
+  </aside>
+  <main id="main" class="workspace-main">

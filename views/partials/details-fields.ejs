@@ -1,0 +1,22 @@
+<label>Event name<input name="title" value="<%= data.title || '' %>" maxlength="100" required></label>
+<label>Description<textarea name="description" rows="4" maxlength="4000" required><%= data.description || '' %></textarea></label>
+<div class="form-grid">
+  <label>Category<select name="category" required><% for (const option of categories) { %><option <%= option === data.category ? 'selected' : '' %>><%= option %></option><% } %></select></label>
+  <label>Format<select name="format" required><% for (const option of ['In person', 'Online']) { %><option <%= option === data.format ? 'selected' : '' %>><%= option %></option><% } %></select></label>
+  <label>Event date<input type="date" name="event_date" value="<%= data.event_date || '' %>" required></label>
+  <label>Time zone<select name="timezone" required><% for (const zone of timezones) { %><option value="<%= zone %>" <%= zone === data.timezone ? 'selected' : '' %>><%= zone.replaceAll('_', ' ') %></option><% } %></select></label>
+  <label>Start time<input type="time" name="start_time" value="<%= data.start_time || '' %>" required></label>
+  <label>End time<input type="time" name="end_time" value="<%= data.end_time || '' %>" required></label>
+</div>
+<label>Venue or online location<input name="venue" value="<%= data.venue || '' %>" maxlength="250" placeholder="Address or meeting link" required></label>
+<div class="form-grid">
+  <label>Organizer<input name="organizer" value="<%= data.organizer || '' %>" maxlength="120" required></label>
+  <label>Contact email<input type="email" name="contact" value="<%= data.contact || '' %>" maxlength="254" required></label>
+</div>
+<div class="form-grid">
+  <% for (const [key, caption] of [['banner','Event banner'], ['logo','Event logo']]) { %><div class="upload-field">
+    <% if (event?.[key]) { %><img class="upload-thumb" src="<%= event[key] %>" alt="Current <%= caption.toLowerCase() %>"><% } %>
+    <label><%= caption %> <small>Optional · up to 3 MB</small><input type="file" name="<%= key %>" accept="image/png,image/jpeg,image/webp"></label>
+    <% if (event?.[key]) { %><label class="check"><input type="checkbox" name="remove_<%= key %>" value="yes"> Remove current image</label><% } %>
+  </div><% } %>
+</div>

@@ -1,0 +1,7 @@
+<%- include('partials/head', { modeClass: 'site' }) %>
+<%- include('partials/public-nav') %>
+<main id="main" class="auth-wrap">
+  <div class="surface panel"><p class="muted"><%= status %></p><h1><%= title %></h1><p><%= message %></p><a class="btn primary" href="<%= org ? '/dashboard' : '/' %>">Back to <%= org ? 'workspace' : 'Fieldgate' %></a></div>
+</main>
+</body>
+</html>

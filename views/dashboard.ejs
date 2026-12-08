@@ -1,0 +1,41 @@
+<%- include('partials/workspace', { activePage: 'dashboard' }) %>
+<header class="page-header">
+  <div><div class="breadcrumb">Workspace <span>/</span> Overview</div><h1>Event overview</h1><p>Manage your events and keep track of who's coming.</p></div>
+  <a class="btn primary" href="/events/new"><span aria-hidden="true">＋</span> New event</a>
+</header>
+<div class="metrics">
+  <article><span>Total events</span><strong><%= events.length %></strong></article>
+  <article><span>Active events</span><strong><%= active %></strong></article>
+  <article><span>Total registrations</span><strong><%= total %></strong></article>
+</div>
+<div class="dashboard-grid">
+  <div class="stack">
+    <% for (const [heading, list, blank] of [
+      ['Upcoming events', upcoming, 'Upcoming events and drafts will appear here.'],
+      ['Past & cancelled events', past, 'Completed and cancelled events will appear here.']
+    ]) { %>
+      <section class="surface event-list">
+        <header class="surface-heading"><h2><%= heading %></h2><span class="muted"><%= list.length %></span></header>
+        <% if (!list.length) { %><p class="empty"><%= blank %></p><% }
+        for (const event of list) { %>
+          <a class="event-row" href="/events/<%= event.id %>/details">
+            <div class="date-tile"><small><%= formattedDate(event.event_date, { dateStyle: undefined, month: 'short' }) %></small><strong><%= Number(event.event_date.slice(8)) %></strong></div>
+            <div class="event-row-name"><strong><%= event.title %></strong><small><%= event.category %> · <%= event.registered %> registered</small></div>
+            <span class="badge <%= event.state %>"><%= stateLabel(event) %></span><span class="row-arrow" aria-hidden="true">↗</span>
+          </a>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+  <section class="surface recent-list">
+    <header class="surface-heading"><h2>Recent registrations</h2></header>
+    <% if (!recent.length) { %><p class="empty">New sign-ups will appear here.</p><% }
+    for (const row of recent) { %>
+      <a class="recent-row" href="/events/<%= row.id %>/participants">
+        <span class="avatar" aria-hidden="true"><%= row.name[0].toUpperCase() %></span>
+        <span><strong><%= row.name %></strong><small><%= row.title %> · <%= row.ticket_name %></small></span>
+      </a>
+    <% } %>
+  </section>
+</div>
+<%- include('partials/workspace-end') %>

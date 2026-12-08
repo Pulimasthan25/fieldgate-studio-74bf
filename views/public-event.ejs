@@ -1,0 +1,74 @@
+<%- include('partials/head', { modeClass: 'site' }) %>
+<% if (preview) { %><div class="preview-bar"><span><strong>Organizer preview</strong> · Registration is disabled here.</span><a href="/events/<%= event.id %>/page">Back to editor ↗</a></div><% } %>
+<%- include('partials/public-nav') %>
+<main id="main" class="event-public font-<%= event.landing.font %>" style="--event-accent:<%= event.landing.color %>">
+  <header class="public-hero cover-<%= event.landing.layout %>">
+    <div class="cover-art" aria-hidden="true">
+      <% if (event.banner) { %><img src="<%= event.banner %>" alt=""><% } else { %><div class="cover-decoration"><i></i><i></i><i></i><i></i></div><% } %>
+    </div>
+    <div class="cover-content">
+      <div class="event-by">
+        <% if (event.logo) { %><img src="<%= event.logo %>" alt=""><% } %>
+        <span><%= event.organizer %></span>
+      </div>
+      <h1><%= event.landing.heading || event.title %></h1>
+      <p><%= event.landing.intro || event.description %></p>
+      <a class="btn primary" href="#register"><%= !preview && status.message ? 'See registration status' : 'Reserve a seat' %> <span aria-hidden="true">↘</span></a>
+    </div>
+  </header>
+  <dl class="event-facts">
+    <div><dt>Date</dt><dd><%= formattedDate(event.event_date) %></dd></div>
+    <div><dt>Time</dt><dd><%= eventMoment(event.start_time) %> – <%= eventMoment(event.end_time) %></dd><dd class="muted"><%= event.timezone.replaceAll('_', ' ') %></dd></div>
+    <div><dt><%= event.format === 'Online' ? 'Online location' : 'Venue' %></dt><dd><%= event.venue %></dd></div>
+  </dl>
+
+  <div class="public-grid">
+    <div class="editorial">
+      <% const highlights = event.landing.highlights.split(/\r?\n/).map(item => item.trim()).filter(Boolean); %>
+      <% if (highlights.length) { %><section class="public-section"><h2>Highlights</h2><ul>
+        <% for (const item of highlights) { %><li><%= item %></li><% } %></ul></section><% } %>
+      <% for (const section of event.landing.sections) { %>
+        <section class="public-section">
+          <h2><%= section.title %></h2>
+          <% if (section.content) { %><p class="preserve"><%= section.content %></p><% } %>
+          <% if (section.image) { %><img src="<%= section.image %>" alt="" loading="lazy"><% } %>
+        </section>
+      <% } %>
+      <section class="public-section"><h2>Get in touch</h2><p>Questions for the organizer? <a href="mailto:<%= event.contact %>"><%= event.contact %></a></p></section>
+    </div>
+    <section id="register" class="surface register-panel">
+      <h2>Registration</h2>
+      <% if (error) { %><div class="notice error" role="alert" tabindex="-1" data-registration-error><%= error %></div><% } %>
+      <p class="muted"><%= status.remaining %> <%= status.remaining === 1 ? 'seat' : 'seats' %> available · Free admission</p>
+      <% if (status.message && !preview) { %>
+        <div class="notice"><%= status.message %></div>
+        <% if (!event.closed && event.state === 'published' && event.registration_start && new Date(event.registration_start) > new Date()) { %>
+          <p>Opens <%= formattedDate(event.registration_start, { timeStyle: 'short', timeZone: event.timezone }) %> (<%= event.timezone %>).</p>
+        <% } %>
+      <% } else { %>
+        <form method="post" action="/event/<%= event.slug %>/register" class="stack" data-busy>
+          <%- include('partials/token') %>
+          <fieldset <%= preview ? 'disabled' : '' %>>
+            <legend>Choose a ticket</legend>
+            <div class="ticket-options">
+              <% for (const ticket of tickets) { const remaining = Math.max(0, Math.min(ticket.remaining, status.remaining)); %>
+                <label class="ticket-option">
+                  <input type="radio" name="ticket" value="<%= ticket.id %>" <%= String(ticket.id) === data.ticket ? 'checked' : '' %> <%= !remaining && !preview ? 'disabled' : '' %> required>
+                  <span><strong><%= ticket.name %></strong><small><%= remaining ? remaining + (remaining === 1 ? ' seat left' : ' seats left') : 'Sold out' %></small></span><span class="free">Free</span>
+                </label>
+              <% } %>
+            </div>
+          </fieldset>
+          <fieldset class="visitor-fields stack" <%= preview ? 'disabled' : '' %>>
+            <legend class="sr-only">Your details</legend>
+            <% for (const field of event.fields) { %><%- include('partials/visitor-field', { field }) %><% } %>
+            <button class="btn primary" type="submit">Confirm registration</button>
+          </fieldset>
+        </form>
+      <% } %>
+    </section>
+  </div>
+</main>
+<footer class="site-footer"><div>Published with Fieldgate</div></footer>
+</body>
+</html>

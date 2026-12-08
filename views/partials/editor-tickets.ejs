@@ -1,0 +1,17 @@
+<h2>Tickets &amp; capacity</h2>
+<p class="muted">All tickets are free. The event capacity caps total registrations across categories.</p>
+<form method="post" class="stack" data-busy>
+  <%- include('token') %>
+  <label>Maximum registrations<input name="capacity" type="number" min="1" max="100000" value="<%= data.capacity %>" required></label>
+  <div class="form-grid">
+    <label>Registration opens <small><%= event.timezone %> · Optional</small><input type="datetime-local" name="registration_start" value="<%= data.registration_start?.endsWith?.('Z') ? wallTime(data.registration_start, event.timezone) : data.registration_start || '' %>"></label>
+    <label>Registration closes <small><%= event.timezone %> · Optional</small><input type="datetime-local" name="registration_end" value="<%= data.registration_end?.endsWith?.('Z') ? wallTime(data.registration_end, event.timezone) : data.registration_end || '' %>"></label>
+  </div>
+  <div class="builder" data-builder="tickets" data-state="<%= JSON.stringify(ticketDraft) %>">
+    <input type="hidden" name="tickets" value="<%= JSON.stringify(ticketDraft) %>">
+    <div class="builder-heading"><h3>Ticket categories</h3><button type="button" class="btn secondary small" data-add>＋ Add ticket</button></div>
+    <div class="builder-items" data-items></div>
+    <noscript><p>Enable JavaScript to change ticket categories.</p></noscript>
+  </div>
+  <div class="actions"><button class="btn primary" type="submit">Save ticket settings</button><a class="btn secondary" href="/events/<%= event.id %>/preview">Preview event ↗</a></div>
+</form>

@@ -1,0 +1,30 @@
+<div class="metrics">
+  <article><span>Registrations</span><strong><%= status.total %></strong></article>
+  <article><span>Seats remaining</span><strong><%= status.remaining %></strong></article>
+  <article><span>Event capacity</span><strong><%= event.capacity %></strong></article>
+</div>
+<section class="surface panel ticket-breakdown">
+  <h2>Ticket breakdown</h2>
+  <div class="ticket-metrics">
+    <% for (const ticket of tickets) { %><div><strong><%= ticket.name %></strong><progress value="<%= ticket.sold %>" max="<%= ticket.quantity %>" aria-label="<%= ticket.name %> capacity"></progress><small><%= ticket.sold %> registered · <%= Math.min(ticket.remaining, status.remaining) %> available</small></div><% } %>
+  </div>
+</section>
+<section class="surface panel people">
+  <div class="builder-heading"><h2>Participants</h2><a class="btn secondary small" href="/events/<%= event.id %>/participants.csv<%= exportParams.size ? '?' + exportParams : '' %>">↓ Export CSV</a></div>
+  <form method="get" class="filters">
+    <label>Search<input type="search" name="q" value="<%= filters.q %>" placeholder="Name, email or phone"></label>
+    <label>Ticket<select name="ticket"><option value="">All tickets</option><% for (const ticket of tickets) { %><option value="<%= ticket.id %>" <%= String(ticket.id) === filters.ticket ? 'selected' : '' %>><%= ticket.name %></option><% } %></select></label>
+    <label>Registered on<input type="date" name="date" value="<%= filters.date %>"></label>
+    <button class="btn secondary" type="submit">Filter</button>
+    <% if (exportParams.size) { %><a href="/events/<%= event.id %>/participants">Clear</a><% } %>
+  </form>
+  <% if (!rows.length) { %><p class="empty"><%= exportParams.size ? 'No participants match your filters.' : 'No registrations yet. Share the public link when the event is ready.' %></p>
+  <% } else { %><div class="table-scroll"><table>
+    <caption class="sr-only">Event participants</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Ticket</th><th scope="col">Registered</th></tr></thead>
+    <tbody><% for (const row of rows) { %><tr>
+      <td><a href="/events/<%= event.id %>/participants/<%= row.reference %>"><strong><%= row.name %></strong></a></td><td><%= row.email %></td>
+      <td><%= row.ticket_name %></td><td><%= formattedDate(row.created_at, { timeZone: event.timezone }) %></td>
+    </tr><% } %></tbody>
+  </table></div><% } %>
+</section>

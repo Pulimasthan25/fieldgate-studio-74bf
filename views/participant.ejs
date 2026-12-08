@@ -1,0 +1,11 @@
+<%- include('partials/workspace', { activePage: 'editor' }) %>
+<header class="page-header"><div><div class="breadcrumb"><a href="/dashboard">Workspace</a> <span>/</span>
+  <a href="/events/<%= event.id %>/participants">Participants</a> <span>/</span> Details</div>
+  <h1><%= row.name %></h1><p><code><%= row.reference %></code></p></div></header>
+<section class="surface panel participant">
+  <h2>Registration details</h2>
+  <dl><dt>Ticket</dt><dd><%= row.ticket_name %></dd><dt>Registered</dt><dd><%= formattedDate(row.created_at, { timeZone: event.timezone, timeStyle: 'short' }) %></dd>
+    <% for (const answer of answers) { %><dt><%= answer.label %></dt><dd><%= [answer.value].flat().filter(Boolean).join(', ') || '—' %></dd><% } %>
+  </dl>
+</section>
+<%- include('partials/workspace-end') %>

@@ -1,0 +1,19 @@
+<%- include('partials/workspace', { activePage: 'new' }) %>
+<header class="page-header">
+  <div><div class="breadcrumb"><a href="/dashboard">Workspace</a> <span>/</span> New event</div><h1>New event</h1><p>Start with the details. You’ll build the landing page, form and tickets next.</p></div>
+</header>
+<div class="editor-grid">
+  <section class="surface panel">
+    <h2>Event details</h2>
+    <%- include('partials/notice') %>
+    <form action="/events" method="post" enctype="multipart/form-data" class="stack" data-busy>
+      <%- include('partials/token') %>
+      <%- include('partials/details-fields', { event: null }) %>
+      <div class="actions"><button class="btn primary" type="submit">Create draft and continue <span aria-hidden="true">→</span></button></div>
+    </form>
+  </section>
+  <aside class="surface panel setup"><h2>Event setup</h2>
+    <ol><li aria-current="step">Event details</li><li>Landing page</li><li>Registration form</li><li>Tickets &amp; capacity</li><li>Publish</li></ol>
+  </aside>
+</div>
+<%- include('partials/workspace-end') %>

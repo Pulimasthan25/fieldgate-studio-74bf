@@ -1,0 +1,9 @@
+<header class="site-header">
+  <div class="site-inner">
+    <%- include('brand') %>
+    <nav aria-label="Site navigation">
+      <% if (org) { %><a class="btn secondary small" href="/dashboard">Workspace</a>
+      <% } else { %><a class="text-button" href="/login">Organizer sign in</a><% } %>
+    </nav>
+  </div>
+</header>
