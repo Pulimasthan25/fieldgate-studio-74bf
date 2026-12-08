@@ -6,7 +6,7 @@ import { once } from 'node:events';
 import { test } from 'node:test';
 import { createApp } from '../src/app.js';
 import { config } from '../src/config.js';
-import { csvFor } from '../src/events.js';
+import { availability, csvFor } from '../src/events.js';
 import { fieldTypes, localInstant, readAnswers } from '../src/validation.js';
 
 function browser(base) {
@@ -179,6 +179,17 @@ test('field validation covers every supported input type', () => {
 test('date conversion respects UTC offsets and rejects skipped local times', () => {
   assert.equal(localInstant('2030-02-28T10:00', 'Asia/Kolkata'), '2030-02-28T04:30:00.000Z');
   assert.throws(() => localInstant('2027-03-14T02:30', 'America/New_York'), /does not exist/);
+});
+
+test('registration distinguishes its opening window, ticket limits and default close', () => {
+  const event = {
+    state: 'published', closed: 0, capacity: 15, event_date: '2030-01-01',
+    start_time: '12:00', timezone: 'Asia/Kolkata', registration_start: '2030-01-01T05:00:00.000Z'
+  };
+  const tickets = [{ sold: 4, remaining: 0 }, { sold: 5, remaining: 10 }];
+  assert.equal(availability(event, tickets, '2030-01-01T04:59:00.000Z').message, 'Registration has not opened yet.');
+  assert.deepEqual(availability(event, tickets, '2030-01-01T05:00:00.000Z'), { total: 9, remaining: 6, message: '' });
+  assert.equal(availability(event, tickets, '2030-01-01T06:30:00.000Z').message, 'The registration window has ended.');
 });
 
 test('CSV escapes quoted text and neutralizes formula cells', () => {

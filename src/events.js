@@ -53,7 +53,7 @@ export function createEvent(db, organizationId, details, media = {}) {
 export function updateDetails(db, event, details, media) {
   const start = event.registration_start && localInstant(wallTime(event.registration_start, event.timezone), details.timezone);
   const end = event.registration_end && localInstant(wallTime(event.registration_end, event.timezone), details.timezone);
-  if (start && end && end <= start) throw new Problem('The registration end must be after the start.');
+  checkRegistrationWindow(details, start, end);
   db.prepare(`
     UPDATE events SET title=@title, description=@description, category=@category, event_date=@event_date,
       start_time=@start_time, end_time=@end_time, timezone=@timezone, format=@format, venue=@venue,
@@ -86,11 +86,16 @@ export function availability(event, tickets, now = new Date().toISOString()) {
   return { total, remaining, message };
 }
 
+function checkRegistrationWindow(event, start, end) {
+  const deadline = end || localInstant(event.event_date + 'T' + event.start_time, event.timezone);
+  if (start && deadline <= start) throw new Problem('Registration must open before it closes.');
+}
+
 export function updateTickets(db, event, body) {
   const capacity = integer(body.capacity, 'Event capacity', 1);
   const start = body.registration_start ? localInstant(body.registration_start, event.timezone) : null;
   const end = body.registration_end ? localInstant(body.registration_end, event.timezone) : null;
-  if (start && end && end <= start) throw new Problem('The registration end must be after the start.');
+  checkRegistrationWindow(event, start, end);
   const incoming = items(body.tickets, 20, 'An event');
   if (!incoming.length) throw new Problem('Add at least one ticket category.');
 

@@ -2,6 +2,10 @@
 
 Fieldgate is an event workspace for small organizations. An organizer can publish an event page, choose what the registration form asks, control the number of free tickets, and export participant details. A visitor can register without an account.
 
+## Walkthrough
+
+[Download the captioned walkthrough (MP4)](https://github.com/Pulimasthan25/fieldgate-studio-74bf/releases/download/demo-v1/fieldgate-walkthrough.mp4). It follows an organizer from signup through page design, registration setup and publication, then books a visitor ticket and exports the participant list.
+
 ## Run locally
 
 Requires Node.js **22.16+** and npm. SQLite is bundled with Node, so there is no separate database service to install.
